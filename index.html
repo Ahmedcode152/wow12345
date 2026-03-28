@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <!-- منع التكبير العشوائي في الهواتف لتبدو كأنها تطبيق حقيقي -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>بحبك يا جنا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #ff3399; 
+      --secondary-color: #ff0077; 
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    body {
+      margin: 0;
+      /* خلفية متدرجة متحركة */
+      background: linear-gradient(-45deg, #2b0010, #5c0024, #2b0010, #4a001a);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      font-family: 'Cairo', sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      /* استخدام dvh ليتناسب مع شريط بحث المتصفحات في الهواتف */
+      min-height: 100vh;
+      min-height: 100dvh; 
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* زر الموسيقى للهاتف */
+    .music-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: white;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .music-toggle:active { transform: scale(0.9); }
+
+    /* صندوق زجاجي متجاوب */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      padding: 25px 15px;
+      text-align: center;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      z-index: 10;
+      width: 88%;
+      max-width: 500px;
+      margin-bottom: 25px;
+    }
+
+    #daysCounter, #loveCounter {
+      color: #ffdce5; 
+      /* حجم خط يتغير حسب عرض شاشة الهاتف */
+      font-size: clamp(16px, 4.5vw, 22px); 
+      font-weight: 600;
+      margin: 10px 0;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .message {
+      /* حجم خط ديناميكي لرسالة الحب */
+      font-size: clamp(28px, 8vw, 50px); 
+      font-weight: 800;
+      color: #fff;
+      margin: 15px 0; 
+      text-shadow: 0 0 15px var(--primary-color), 0 0 30px var(--secondary-color);
+      min-height: 90px; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* زر مخصص للهواتف ليناسب إبهام اليد */
+    .button {
+      display: block;
+      margin: 10px auto;
+      padding: 15px 25px; 
+      width: 85%;
+      max-width: 320px;
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: 2px solid rgba(255,255,255,0.5);
+      border-radius: 50px;
+      font-size: clamp(18px, 5vw, 24px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 51, 153, 0.6), inset 0 0 10px rgba(255,255,255,0.4);
+      transition: all 0.3s ease; 
+      z-index: 10;
+      position: relative;
+      overflow: hidden;
+      /* إزالة تأثير التحديد الأزرق عند الضغط في الجوال */
+      -webkit-tap-highlight-color: transparent; 
+    }
+
+    .button::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: rgba(255,255,255,0.2);
+      transform: rotate(45deg);
+      transition: all 0.3s ease;
+      opacity: 0;
+    }
+
+    .button:active { 
+      transform: scale(0.94) translateY(2px); 
+      box-shadow: 0 0 10px rgba(255, 51, 153, 0.9);
+    }
+
+    /* القلب المنبثق متجاوب مع حجم الشاشة */
+    .heart-popup {
+      position: absolute;
+      top: 50%; 
+      left: 50%;
+      transform: translate(-50%, -50%);
+      /* العرض يتغير حسب الشاشة لكي لا يختفي من الأطراف */
+      width: clamp(260px, 85vw, 360px);
+      height: clamp(260px, 85vw, 360px);
+      opacity: 0;
+      display: none; 
+      z-index: 50;
+      transition: opacity 0.4s ease;
+      filter: drop-shadow(0 0 25px rgba(255, 0, 119, 0.8));
+    }
+
+    .heart-popup svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .heart-popup.show {
+      opacity: 1;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, heartbeat 1s infinite alternate 0.5s;
+    }
+
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    @keyframes heartbeat {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      100% { transform: translate(-50%, -50%) scale(1.1); }
+    }
+    
+    .love-text {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%); 
+      color: white;
+      font-size: clamp(18px, 5.5vw, 26px);
+      font-weight: 800;
+      text-align: center;
+      width: 80%; /* لكي لا يخرج النص عن حواف القلب */
+      line-height: 1.4;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.8);
+      z-index: 55;
+    }
+
+    /* حاوية القلوب المتطايرة */
+    .floating-container {
+      position: absolute;
+      bottom: -50px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .sway {
+      animation: sway 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(-110dvh) scale(0.6); opacity: 0; }
+    }
+
+    @keyframes sway {
+      0% { transform: translateX(-20px) rotate(-10deg); }
+      100% { transform: translateX(20px) rotate(10deg); }
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle infinite ease-in-out;
+      z-index: 0;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.05; transform: scale(0.8); }
+      50% { opacity: 0.8; transform: scale(1.2); box-shadow: 0 0 5px white; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- زر تشغيل/إيقاف الموسيقى -->
+  <button class="music-toggle" id="musicBtn" onclick="toggleMusic()" title="تشغيل/إيقاف الموسيقى">🎵</button>
+
+  <div class="glass-panel">
+    <div class="message" id="mainMessage">بحبك يا جنجونه قلبي ❤️</div>
+    <div style="width: 100%; height: 1px; background: rgba(255,255,255,0.2); margin: 15px 0;"></div>
+    <div id="daysCounter">مرّ على حبنا <span id="days" style="color: #ff99cc; font-size: clamp(22px, 6vw, 28px);">0</span> يوم 💫</div>
+    <div id="loveCounter">قلتلك بحبك <span id="counter" style="color: #ff99cc; font-size: clamp(22px, 6vw, 28px);">0</span> مرة 💘</div>
+  </div>
+
+  <button class="button" id="loveButton" onclick="showHeart()">اضغط لتعرف كم أحبك</button>
+
+  <div class="heart-popup" id="heart">
+    <svg viewBox="0 0 32 29.6">
+      <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z" fill="#ff0077"/>
+    </svg>
+    <div class="love-text" id="loveText">أكتر مما تتخيلي يا بسبوسه قلبي 💌</div>
+  </div>
+  
+  <script>
+    // إنشاء النجوم بشكل أخف لعدم استهلاك بطارية الهاتف
+    for (let i = 0; i < 70; i++) { 
+      const star = document.createElement("div");
+      star.className = "star";
+      const size = Math.random() * 2.5 + 1;
+      star.style.width = size + "px";
+      star.style.height = size + "px";
+      star.style.top = Math.random() * 100 + "vh";
+      star.style.left = Math.random() * 100 + "vw";
+      star.style.animationDuration = (Math.random() * 3 + 2) + "s";
+      star.style.animationDelay = Math.random() * 2 + "s";
+      document.body.appendChild(star);
+    }
+  </script>
+
+  <!-- ملفات الصوت -->
+  <audio id="ambientSound" src="song123.mpeg" loop preload="auto"></audio>
+  <audio id="loveSound" src="https://youtu.be/vwb8juMnFCI" preload="auto"></audio>
+
+  <script>
+    let count = localStorage.getItem('janaLoveCountMobile') ? parseInt(localStorage.getItem('janaLoveCountMobile')) : 0;
+    document.getElementById("counter").textContent = count;
+
+    let isMusicPlaying = false;
+    let isPopupActive = false;
+    let typeWriterTimeout;
+    const mainMessage = document.getElementById('mainMessage');
+    
+    const messages =[
+      "بحبك أكتر من عدد نجوم السما ✨",
+      "إنتي سبب ابتسامتي كل يوم 😊",
+      "قلبي بينبض باسمك 💓",
+      "كل لحظة معاك هي نعمة 💖",
+      "بحبك فوق ما تتخيلي يا روحي 💌",
+      "أنتِ عالمي و كل أمنياتي 🌍",
+      "يا أجمل صدفة في حياتي كلها 🌹",
+      "أنتِ الأمان و السعادة الأبدية 🔒",
+      "إنتي حياتي، و روحي، و كياني، بحبك ❤️",
+      "بحبك يا جنجونه قلبي 👑",
+      "روح قلبي وبسبوسه حياتي 🍯"
+    ];
+
+    function typeWriter(text, i) {
+      if (i === 0) mainMessage.innerHTML = "";
+      if (i < text.length) {
+        mainMessage.innerHTML += text.charAt(i);
+        typeWriterTimeout = setTimeout(() => typeWriter(text, i + 1), 60); 
+      }
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById("ambientSound");
+      const btn = document.getElementById("musicBtn");
+      if (isMusicPlaying) {
+        audio.pause();
+        btn.textContent = "🔇";
+        isMusicPlaying = false;
+      } else {
+        audio.play().catch(() => {});
+        btn.textContent = "🎵";
+        isMusicPlaying = true;
+      }
+    }
+
+    function showHeart() {
+      if(isPopupActive) return; 
+      isPopupActive = true;
+
+      if (!isMusicPlaying && count === 0) {
+        toggleMusic();
+      }
+
+      const heartPopup = document.getElementById("heart");
+      heartPopup.style.display = 'block';
+      setTimeout(() => heartPopup.classList.add("show"), 10);
+
+      count++;
+      document.getElementById("counter").textContent = count;
+      localStorage.setItem('janaLoveCountMobile', count);
+
+      clearTimeout(typeWriterTimeout);
+      const nextMsg = messages[(count) % messages.length];
+      typeWriter(nextMsg, 0);
+
+      const sound = document.getElementById("loveSound");
+      sound.currentTime = 0; 
+      sound.play().catch(() => {});
+
+      // إطلاق عدد قلوب مناسب للهواتف للحفاظ على السلاسة
+      for (let i = 0; i < 8; i++) {
+          setTimeout(() => createFloatingElement(), i * 150);
+      }
+      
+      setTimeout(() => {
+          heartPopup.classList.remove("show");
+          setTimeout(() => {
+              heartPopup.style.display = 'none';
+              isPopupActive = false; 
+          }, 400); 
+      }, 2200); 
+    }
+    
+    function createFloatingElement() {
+        const container = document.createElement("div");
+        container.className = "floating-container";
+        
+        const swayDiv = document.createElement("div");
+        swayDiv.className = "sway";
+        swayDiv.style.animationDelay = -Math.random() * 3 + "s"; 
+        
+        const colors =['#ff66aa', '#ff3399', '#ff0077', '#ff88bb', '#ff1a75'];
+        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        const size = Math.random() * 12 + 18; 
+
+        swayDiv.innerHTML = `<svg viewBox="0 0 32 29.6" width="${size}" height="${size}" style="filter: drop-shadow(0 0 5px ${randomColor});">
+          <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z" fill="${randomColor}"/>
+        </svg>`;
+        
+        const duration = 7 + Math.random() * 5;
+        container.style.animation = `floatUp ${duration}s linear forwards`;
+        container.style.left = Math.random() * 90 + "vw"; 
+        
+        container.appendChild(swayDiv);
+        document.body.appendChild(container);
+        
+        setTimeout(() => container.remove(), duration * 1000); 
+    }
+    
+    // تقليل معدل ظهور القلوب التلقائية للحفاظ على أداء الهاتف
+    setInterval(() => {
+        if(!document.hidden) createFloatingElement();
+    }, 1500);
+
+    const startDate = new Date("2025-06-23");
+    const today = new Date();
+    const diffTime = Math.abs(today - startDate);
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    document.getElementById("days").textContent = diffDays;
+  </script>
+
+</body>
+</html>
