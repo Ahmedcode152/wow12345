@@ -2,7 +2,6 @@
 <html lang="ar">
 <head>
   <meta charset="UTF-8">
-  <!-- منع التكبير العشوائي في الهواتف لتبدو كأنها تطبيق حقيقي -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>بحبك يا جنا</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -16,7 +15,6 @@
 
     body {
       margin: 0;
-      /* خلفية متدرجة متحركة */
       background: linear-gradient(-45deg, #2b0010, #5c0024, #2b0010, #4a001a);
       background-size: 400% 400%;
       animation: gradientBG 15s ease infinite;
@@ -27,7 +25,6 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      /* استخدام dvh ليتناسب مع شريط بحث المتصفحات في الهواتف */
       min-height: 100vh;
       min-height: 100dvh; 
     }
@@ -38,7 +35,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* زر الموسيقى للهاتف */
     .music-toggle {
       position: absolute;
       top: 20px;
@@ -60,9 +56,7 @@
       transition: all 0.3s;
       box-shadow: 0 4px 15px rgba(0,0,0,0.3);
     }
-    .music-toggle:active { transform: scale(0.9); }
 
-    /* صندوق زجاجي متجاوب */
     .glass-panel {
       background: var(--glass-bg);
       backdrop-filter: blur(12px);
@@ -80,7 +74,6 @@
 
     #daysCounter, #loveCounter {
       color: #ffdce5; 
-      /* حجم خط يتغير حسب عرض شاشة الهاتف */
       font-size: clamp(16px, 4.5vw, 22px); 
       font-weight: 600;
       margin: 10px 0;
@@ -88,7 +81,6 @@
     }
 
     .message {
-      /* حجم خط ديناميكي لرسالة الحب */
       font-size: clamp(28px, 8vw, 50px); 
       font-weight: 800;
       color: #fff;
@@ -100,7 +92,6 @@
       justify-content: center;
     }
 
-    /* زر مخصص للهواتف ليناسب إبهام اليد */
     .button {
       display: block;
       margin: 10px auto;
@@ -119,19 +110,7 @@
       z-index: 10;
       position: relative;
       overflow: hidden;
-      /* إزالة تأثير التحديد الأزرق عند الضغط في الجوال */
       -webkit-tap-highlight-color: transparent; 
-    }
-
-    .button::after {
-      content: '';
-      position: absolute;
-      top: -50%; left: -50%;
-      width: 200%; height: 200%;
-      background: rgba(255,255,255,0.2);
-      transform: rotate(45deg);
-      transition: all 0.3s ease;
-      opacity: 0;
     }
 
     .button:active { 
@@ -139,13 +118,11 @@
       box-shadow: 0 0 10px rgba(255, 51, 153, 0.9);
     }
 
-    /* القلب المنبثق متجاوب مع حجم الشاشة */
     .heart-popup {
       position: absolute;
       top: 50%; 
       left: 50%;
       transform: translate(-50%, -50%);
-      /* العرض يتغير حسب الشاشة لكي لا يختفي من الأطراف */
       width: clamp(260px, 85vw, 360px);
       height: clamp(260px, 85vw, 360px);
       opacity: 0;
@@ -184,13 +161,12 @@
       font-size: clamp(18px, 5.5vw, 26px);
       font-weight: 800;
       text-align: center;
-      width: 80%; /* لكي لا يخرج النص عن حواف القلب */
+      width: 80%; 
       line-height: 1.4;
       text-shadow: 2px 2px 5px rgba(0,0,0,0.8);
       z-index: 55;
     }
 
-    /* حاوية القلوب المتطايرة */
     .floating-container {
       position: absolute;
       bottom: -50px;
@@ -229,8 +205,8 @@
 </head>
 <body>
 
-  <!-- زر تشغيل/إيقاف الموسيقى -->
-  <button class="music-toggle" id="musicBtn" onclick="toggleMusic()" title="تشغيل/إيقاف الموسيقى">🎵</button>
+  <!-- زر تشغيل الموسيقى -->
+  <button class="music-toggle" id="musicBtn" onclick="toggleMusic()">🔇</button>
 
   <div class="glass-panel">
     <div class="message" id="mainMessage">بحبك يا جنجونه قلبي ❤️</div>
@@ -249,7 +225,6 @@
   </div>
   
   <script>
-    // إنشاء النجوم بشكل أخف لعدم استهلاك بطارية الهاتف
     for (let i = 0; i < 70; i++) { 
       const star = document.createElement("div");
       star.className = "star";
@@ -264,9 +239,9 @@
     }
   </script>
 
-  <!-- ملفات الصوت -->
+  <!-- هنا تم وضع روابط جاهزة وشغالة من النت للتجربة -->
   <audio id="ambientSound" src="song123.mpeg" loop preload="auto"></audio>
-  <audio id="loveSound" src="https://youtu.be/vwb8juMnFCI" preload="auto"></audio>
+  <audio id="loveSound" src="song123.mpeg" preload="auto"></audio>
 
   <script>
     let count = localStorage.getItem('janaLoveCountMobile') ? parseInt(localStorage.getItem('janaLoveCountMobile')) : 0;
@@ -299,17 +274,27 @@
       }
     }
 
+    // الدالة دي اتعدلت عشان تطلعلك رسالة لو الأغنية فيها مشكلة
     function toggleMusic() {
       const audio = document.getElementById("ambientSound");
       const btn = document.getElementById("musicBtn");
+      
       if (isMusicPlaying) {
         audio.pause();
         btn.textContent = "🔇";
         isMusicPlaying = false;
       } else {
-        audio.play().catch(() => {});
-        btn.textContent = "🎵";
-        isMusicPlaying = true;
+        let playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            btn.textContent = "🎵";
+            isMusicPlaying = true;
+          }).catch(error => {
+            // الرسالة دي هتظهر لو في مشكلة في الصوت
+            alert("⚠️ الأغنية مش راضية تشتغل! السبب إما إن التليفون معمول صامت بالكامل، أو المتصفح مانع الصوت.");
+            console.error(error);
+          });
+        }
       }
     }
 
@@ -335,9 +320,11 @@
 
       const sound = document.getElementById("loveSound");
       sound.currentTime = 0; 
-      sound.play().catch(() => {});
+      let soundPromise = sound.play();
+      if (soundPromise !== undefined) {
+          soundPromise.catch(() => {});
+      }
 
-      // إطلاق عدد قلوب مناسب للهواتف للحفاظ على السلاسة
       for (let i = 0; i < 8; i++) {
           setTimeout(() => createFloatingElement(), i * 150);
       }
@@ -377,7 +364,6 @@
         setTimeout(() => container.remove(), duration * 1000); 
     }
     
-    // تقليل معدل ظهور القلوب التلقائية للحفاظ على أداء الهاتف
     setInterval(() => {
         if(!document.hidden) createFloatingElement();
     }, 1500);
